@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz app</title>
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #001e4d;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .app {
+      width: 90%;
+      max-width: 600px;
+      margin: 100px auto 0;
+      background-color: #fefefe;
+      border-radius: 0.7rem;
+      padding: 1.9rem;
+
+      h1 {
+        color: #001e4d;
+        font-size: 1.5rem;
+        border-bottom: 0.1rem solid #333;
+        padding-bottom: 1.8rem;
+      }
+    }
+
+    .quiz {
+      padding: 1.3rem 0;
+
+      h2 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #001e4d;
+        margin-bottom: 0.8rem;
+      }
+    }
+
+    .btn {
+      background-color: #fefefe;
+      color: #333;
+      font-weight: 500;
+      width: 100%;
+      border-bottom: 0.1rem solid #222;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      cursor: pointer;
+      text-align: start;
+      border-radius: 0.25rem;
+      transition: all 0.3s;
+    }
+
+    .btn:hover:not([disabled]) {
+      background-color: #222;
+      color: #fefefe;
+    }
+
+    .btn:disabled {
+      cursor: no-drop;
+    }
+
+    #next-btn {
+      background-color: #001e4d;
+      color: #fefefe;
+      font-weight: 500;
+      width: 150px;
+      border: 0;
+      margin: 20px auto 0;
+      padding: 0.5rem;
+      cursor: pointer;
+      border-radius: 0.24rem;
+      display: none;
+    }
+
+    .correct {
+      background-color: #9aeabc;
+    }
+
+    .incorrect {
+      background-color: #ff9393;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Simple Quiz</h1>
+    <div class="quiz">
+      <h2 id="question">Questions goes here</h2>
+      <div id="answer-buttons">
+        <button class="btn">Answer 1</button>
+        <button class="btn">Answer 2</button>
+        <button class="btn">Answer 3</button>
+        <button class="btn">Answer 4</button>
+      </div>
+      <button id="next-btn">Next</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Which is largest animal in the world?",
+        answers: [
+          { text: "Shark", correct: false },
+          { text: "Elephant", correct: false },
+          { text: "Blue whale", correct: true },
+          { text: "Giraffe", correct: false },
+        ]
+      },
+
+      {
+        question: "Which is largest desert in the world?",
+        answers: [
+          { text: "Kalahari", correct: false },
+          { text: "Sahara", correct: false },
+          { text: "Gobi", correct: false },
+          { text: "Antarctica", correct: true },
+        ]
+      },
+
+      {
+        question: "Which is smallest country in the world?",
+        answers: [
+          { text: "Vatica City", correct: true },
+          { text: "Bhutan", correct: false },
+          { text: "Nepal", correct: false },
+          { text: "Shri Lanka", correct: false },
+        ]
+      },
+
+      {
+        question: "Which is smallest continent in the world?",
+        answers: [
+          { text: "Asia", correct: false },
+          { text: "Africa", correct: false },
+          { text: "Australia", correct: true },
+          { text: "Artic", correct: false },
+        ]
+      },
+    ];
+
+    const question = document.getElementById('question');
+    const answerButtons = document.getElementById('answer-buttons');
+    const nextBtn = document.getElementById('next-btn');
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      nextBtn.innerHTML = "Next";
+      showQuestion();
+    }
+    
+    function showQuestion() {
+      resetState();
+
+      const currentQuestion = questions[currentQuestionIndex];
+      const questionNo = currentQuestionIndex + 1;
+      question.innerHTML = questionNo + ". " + currentQuestion.question
+
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        button.classList.add('btn');
+        answerButtons.appendChild(button);
+        if (answer.correct) {
+          button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
+      });
+    };
+
+    function resetState() {
+      nextBtn.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    };
+
+    function selectAnswer(e) {
+      const selectedBtn = e.target;
+      const isCorrect = selectedBtn.dataset.correct === "true";
+      if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        score++;
+      } else {
+        selectedBtn.classList.add("incorrect");
+      }
+      Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+          button.classList.add("correct");
+        }
+        button.disabled = true;
+      });
+      nextBtn.style.display = "block";
+    }
+
+    function showScore() {
+      resetState();
+      question.innerHTML = `Your Scored ${score} out of ${questions.length}!`;
+      nextBtn.innerHTML = "Play Again"
+      nextBtn.style.display = "block";
+    }
+
+    function handleNextBtn() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentQuestionIndex < questions.length) {
+        handleNextBtn();
+      } else {
+        startQuiz();
+      }
+    });
+    startQuiz();
+  </script>
+</body>
+
+</html>
